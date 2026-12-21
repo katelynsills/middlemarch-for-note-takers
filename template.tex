@@ -1,0 +1,206 @@
+% Template for build.py. Lines with <<...>> are filled in per volume.
+\documentclass[12pt,twoside,openany]{memoir}
+
+% ---------------------------------------------------------------- page layout
+% US Letter. The text column sits near the spine; the outer margin is wide for notes.
+\setstocksize{11in}{8.5in}
+\settrimmedsize{11in}{8.5in}{*}
+\settypeblocksize{8.5in}{4.6in}{*}
+\setlrmargins{1in}{*}{*}      % spine margin 1in; outer margin = 8.5 - 1 - 4.6 = 2.9in
+\setulmargins{1.1in}{*}{*}   % top 1.1in; bottom = 11 - 1.1 - 8.5 = 1.4in
+\setheadfoot{\onelineskip}{2.5\onelineskip}
+\setheaderspaces{*}{2\onelineskip}{*}
+\checkandfixthelayout
+\strictpagecheck   % so left/right-page adjustments always pick the right side
+
+% ---------------------------------------------------------------- type
+\usepackage{fontspec}
+\setmainfont{EBGaramond}[
+  Path=<<FONTPATH>>, Extension=.otf,
+  UprightFont=*-Regular, ItalicFont=*-Italic,
+  BoldFont=*-SemiBold, BoldItalicFont=*-SemiBoldItalic,
+  Ligatures=Common, Numbers=OldStyle]
+\usepackage[protrusion=true]{microtype}
+\usepackage{xcolor}
+\linespread{1.12}
+\frenchspacing
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\midsloppy
+\newcommand{\spaced}[1]{{\addfontfeature{LetterSpace=8}#1}}
+
+% ---------------------------------------------------------------- running heads
+\makepagestyle{mm}
+\makeevenhead{mm}{\thepage}{\small\spaced{\scshape\leftmark}}{}
+\makeoddhead{mm}{}{\small\spaced{\scshape\rightmark}}{\thepage}
+\makepsmarks{mm}{}
+\makepagestyle{chap}
+\makeevenfoot{chap}{}{\thepage}{}
+\makeoddfoot{chap}{}{\thepage}{}
+\aliaspagestyle{chapter}{chap}
+\pagestyle{mm}
+
+% ---------------------------------------------------------------- headings
+\makechapterstyle{mm}{%
+  \renewcommand\chapterheadstart{\vspace*{0.8in}}%
+  \renewcommand\printchaptertitle[1]{\centering\Large\spaced{\scshape ##1}}%
+  \renewcommand\afterchaptertitle{\par\vspace{2.5\onelineskip}}}
+\chapterstyle{mm}
+
+\makeatletter
+\newcommand{\mmchapter}[2]{%
+  \clearpage\thispagestyle{chap}%
+  \markboth{#2}{Chapter #1}%
+  \addcontentsline{toc}{chapter}{Chapter #1}%
+  \vspace*{0.8in}%
+  {\centering\Large\spaced{\scshape Chapter #1}\par}%
+  \vspace{2\onelineskip}%
+  \@afterindentfalse\@afterheading}
+
+\newcommand{\mmprose}[1]{%
+  \clearpage\thispagestyle{chap}%
+  \markboth{Middlemarch}{#1}%
+  \addcontentsline{toc}{chapter}{#1}%
+  \vspace*{0.8in}%
+  {\centering\Large\spaced{\scshape #1}\par}%
+  \vspace{2.5\onelineskip}%
+  \@afterindentfalse\@afterheading}
+
+% A Book's title page sits on a right-hand page, with a blank page behind it.
+\newcommand{\mmbook}[2]{%
+  \cleartorecto\thispagestyle{empty}%
+  \addcontentsline{toc}{part}{Book #1\enspace·\enspace #2}%
+  \begin{adjustwidth*}{0pt}{-1.9in}
+  \vspace*{2.4in}
+  {\centering\Large\spaced{\scshape Book #1}\par
+   \vspace{1.2\onelineskip}
+   {\huge\itshape #2\par}}
+  \end{adjustwidth*}
+  \clearpage\thispagestyle{empty}\null\clearpage}
+
+% ---------------------------------------------------------------- epigraphs, letters, verse
+\newenvironment{mmepigraph}
+  {\begin{list}{}{\setlength\leftmargin{1in}\setlength\rightmargin{0pt}%
+     \setlength\topsep{0pt}\setlength\parsep{0pt}}%
+   \item\relax\small\itshape\raggedright\setlength\parindent{0pt}}
+  {\end{list}\vspace{1.8\onelineskip}\@afterindentfalse\@afterheading}
+\newcommand{\verseline}[1]{\par\hangindent=2em\hangafter=1\noindent#1\par}
+\newcommand{\stanzabreak}{\par\vspace{0.5\onelineskip}}
+\newcommand{\speaker}[1]{\par\noindent{\upshape\scshape #1}\par}
+\newcommand{\epicite}[1]{\par\vspace{0.3\onelineskip}%
+  {\raggedleft\upshape\footnotesize — #1\par}}
+
+\newenvironment{mmletter}
+  {\begin{list}{}{\setlength\leftmargin{2em}\setlength\rightmargin{2em}%
+     \setlength\listparindent{\parindent}\setlength\parsep{0pt}}\item\relax}
+  {\end{list}}
+\newcommand{\scenebreak}{\par\vspace{0.8\onelineskip}%
+  {\centering *\hspace{1.5em}*\hspace{1.5em}*\par}\vspace{0.8\onelineskip}%
+  \@afterindentfalse\@afterheading}
+\newcommand{\signoff}[1]{\par{\raggedleft #1\par}}
+
+\newenvironment{mmverse}
+  {\begin{list}{}{\setlength\leftmargin{3em}\setlength\rightmargin{0pt}%
+     \setlength\parsep{0pt}}\item\relax\raggedright\setlength\parindent{0pt}}
+  {\end{list}}
+
+% ---------------------------------------------------------------- contents
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\cftpartfont}{\normalsize\scshape}
+\renewcommand{\cftpartpagefont}{\normalsize}
+\setlength{\cftbeforepartskip}{1.2\onelineskip}
+\renewcommand{\cftchapterfont}{\normalfont}
+\renewcommand{\cftchapterpagefont}{\normalfont}
+\renewcommand{\cftchapterdotsep}{\cftdotsep}
+\setlength{\cftbeforechapterskip}{0pt}
+\setlength{\cftchapterindent}{1.5em}
+\setcounter{tocdepth}{0}
+
+% ---------------------------------------------------------------- notes pages
+\newcommand{\notespage}{%
+  \thispagestyle{empty}%
+  \begin{adjustwidth*}{0pt}{-1.9in}
+  {\centering\spaced{\scshape Notes}\par}
+  \vspace{0.6\onelineskip}
+  {\color{black!30}\count255=0
+   \loop\vspace{0.3in}\hrule height 0.4pt\advance\count255 by 1 \ifnum\count255<27 \repeat}
+  \end{adjustwidth*}
+  \clearpage}
+\newcount\notesleft
+% Add the requested pages, then one more if needed so the volume ends on a left-hand page
+% (print-on-demand services want an even page count).
+\def\mmnotesloop{\notespage\advance\notesleft by -1
+  \@tempswafalse
+  \ifnum\notesleft>0 \@tempswatrue\fi
+  \ifodd\c@page\else\@tempswatrue\fi
+  \if@tempswa\expandafter\mmnotesloop\fi}
+\newcommand{\mmnotes}[1]{\clearpage\notesleft=#1\relax\mmnotesloop}
+
+% Records where each Book's text ends, in the .toc file, for scripts that need
+% each Book's page range.
+\newcommand{\mmbookend}[1]{\addtocontents{toc}{\protect\mmend{#1}{\thepage}}}
+\newcommand{\mmend}[2]{}
+
+\newcommand{\mmdedication}[1]{%
+  \cleartorecto\thispagestyle{empty}
+  \vspace*{2.2in}
+  {\centering\itshape #1\par}
+  \clearpage}
+\makeatother
+
+% ================================================================ document
+\begin{document}
+\frontmatter
+\pagestyle{empty}
+
+% Half-title
+\begin{adjustwidth*}{0pt}{-1.9in}
+\vspace*{2.6in}
+{\centering\LARGE\spaced{\scshape Middlemarch}\par}
+\end{adjustwidth*}
+\clearpage\null\clearpage
+
+% Title page
+\begin{adjustwidth*}{0pt}{-1.9in}
+\centering
+\vspace*{1.3in}
+{\fontsize{44}{50}\selectfont\spaced{\scshape Middlemarch}\par}
+\vspace{1.1\onelineskip}
+{\Large\itshape A Study of Provincial Life\par}
+\vspace{0.7in}
+{\large\spaced{\scshape George Eliot}\par}
+\vspace{1.1in}
+{\LARGE <<SUBTITLE>>\par}
+\vfill
+{\large\spaced{\scshape <<VOLUME>>}\par}
+\vspace*{0.3in}
+\end{adjustwidth*}
+\clearpage
+
+% Reverse of title page
+\vspace*{\fill}
+{\footnotesize\setlength\parindent{0pt}\setlength\parskip{0.6\onelineskip}
+\emph{Middlemarch: A Study of Provincial Life} was first published in eight Books
+between December 1871 and December 1872.
+
+This edition is set for reading with a pen in hand. The wide outer margins, and the
+ruled pages at the back of each volume, are for your notes.
+
+The text follows the Standard Ebooks edition (standardebooks.org), which is in the
+public domain in the United States. Set in EB Garamond, by Georg Duffner and Octavio
+Pardo, under the SIL Open Font License.\par}
+\clearpage
+
+<<DEDICATION>>
+\cleartorecto
+\pagestyle{chap}
+\tableofcontents*
+\cleartorecto
+
+\mainmatter
+\pagestyle{mm}
+
+<<BODY>>
+
+\end{document}

@@ -1,0 +1,19 @@
+# Build products
+build/
+output/
+
+# Lulu's processed proofs and its own guide (not ours to redistribute)
+lulu-draft/
+*_print_ready.zip
+lulu-book-creation-guide.pdf
+
+# Unused second copy of the text (Gutenberg's license terms apply to redistribution)
+source/pg145.txt
+
+# macOS / editors
+.DS_Store
+*.swp
+.claude/
+
+# Reader's companion (kept local)
+companion.py

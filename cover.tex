@@ -1,0 +1,66 @@
+% Cover template for build.py: one spread (back, spine, front) with 0.125in bleed on every side.
+% Lulu wants the back cover on the left. A coil-bound cover has no spine (<<SPINE>> = 0).
+\documentclass{article}
+\usepackage[paperwidth=<<WIDTH>>in,paperheight=11.25in,margin=0pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{EBGaramond}[
+  Path=<<FONTPATH>>, Extension=.otf,
+  UprightFont=*-Regular, ItalicFont=*-Italic,
+  BoldFont=*-SemiBold, BoldItalicFont=*-SemiBoldItalic,
+  Ligatures=Common, Numbers=OldStyle]
+\usepackage{xcolor}
+\usepackage{tikz}
+\definecolor{cloth}{HTML}{2E4436}   % dark green, like Victorian book cloth
+\definecolor{ink}{HTML}{F2EAD3}     % cream
+\definecolor{gilt}{HTML}{CDB57A}    % muted gold
+\newcommand{\spaced}[1]{{\addfontfeature{LetterSpace=10}#1}}
+\pagestyle{empty}
+
+% Trim box of each panel, in inches from the bottom-left corner of the bleed.
+\newcommand{\spine}{<<SPINE>>}
+\pgfmathsetmacro{\backL}{0.125}
+\pgfmathsetmacro{\backR}{8.625}
+\pgfmathsetmacro{\frontL}{8.625+\spine}
+\pgfmathsetmacro{\frontR}{17.125+\spine}
+\pgfmathsetmacro{\backC}{(\backL+\backR)/2}
+\pgfmathsetmacro{\frontC}{(\frontL+\frontR)/2}
+
+% A double gilt frame, 0.6in inside the trim (Lulu's safety margin is 0.5in).
+\newcommand{\giltframe}[2]{%
+  \draw[gilt, line width=1.2pt] (#1+0.6, 0.725) rectangle (#2-0.6, 10.525);
+  \draw[gilt, line width=0.4pt] (#1+0.7, 0.825) rectangle (#2-0.7, 10.425);}
+
+\newcommand{\ornament}[2]{% centre x, y
+  \draw[gilt, line width=0.6pt] (#1-0.9, #2) -- (#1-0.12, #2);
+  \draw[gilt, line width=0.6pt] (#1+0.12, #2) -- (#1+0.9, #2);
+  \fill[gilt] (#1, #2+0.06) -- (#1+0.06, #2) -- (#1, #2-0.06) -- (#1-0.06, #2) -- cycle;}
+
+\begin{document}
+\begin{tikzpicture}[remember picture, overlay, x=1in, y=1in]
+\begin{scope}[shift={(current page.south west)}]
+  \fill[cloth] (0,0) rectangle (<<WIDTH>>, 11.25);
+
+  % ------------------------------------------------ front
+  \giltframe{\frontL}{\frontR}
+  \node[ink, font=\fontsize{48}{52}\selectfont] at (\frontC, 8.55) {\spaced{\scshape Middlemarch}};
+  \node[ink, font=\fontsize{20}{24}\selectfont\itshape] at (\frontC, 7.85) {A Study of Provincial Life};
+  \ornament{\frontC}{7.3}
+  \node[ink, font=\fontsize{16}{20}\selectfont] at (\frontC, 6.75) {\spaced{\scshape George Eliot}};
+  \node[gilt, font=\fontsize{18}{22}\selectfont] at (\frontC, <<LABELY>>) {\spaced{\scshape <<BOOKLABEL>>}};
+  \node[ink, font=<<TITLEFONT>>\itshape, align=center] at (\frontC, <<TITLEY>>) {<<BOOKTITLE>>};
+  \node[ink, font=\fontsize{12}{14}\selectfont] at (\frontC, 1.35) {\spaced{\scshape <<VOLUME>>}};
+
+  % ------------------------------------------------ back
+  \giltframe{\backL}{\backR}
+  \node[ink, font=\fontsize{16}{20}\selectfont] at (\backC, 8.9) {\spaced{\scshape Middlemarch in Eight Books}};
+  \ornament{\backC}{8.4}
+  \node[anchor=north, font=\fontsize{15}{29}\selectfont, align=center] at (\backC, 7.95) {<<BOOKLIST>>};
+  \node[ink, font=\fontsize{11}{15}\selectfont\itshape, align=center, text width=5in]
+    at (\backC, 1.7) {Set with wide margins, and ruled pages at the back,\\for the reader’s notes.};
+
+  % ------------------------------------------------ spine (paperback only)
+  <<SPINETEXT>>
+\end{scope}
+\end{tikzpicture}
+\null
+\end{document}
