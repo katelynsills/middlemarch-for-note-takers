@@ -4,20 +4,26 @@ Print-ready US Letter (8.5 × 11 in) PDFs of *Middlemarch*, with a wide outer ma
 
 ## Build
 
+You need Python 3 and a TeX distribution with XeLaTeX and the memoir, fontspec, microtype,
+xcolor, tikz and geometry packages. Full TeX Live or MacTeX has all of them; BasicTeX may lack
+memoir. The fonts and the text are in this repository, so nothing else is downloaded.
+
 ```
-python3 build.py               # 2 paperback volumes, Books I–IV and V–VIII (default)
-python3 build.py --volumes 8   # 8 volumes, one per Book, as first published
-python3 build.py --volumes 4   # 4 volumes of two Books each
-python3 build.py --volumes 1   # one volume
-python3 build.py --only 3      # just volume 3
-python3 build.py --binding coil        # covers without a spine, for coil binding
+python3 build.py                    # 2 volumes, Books I–IV and V–VIII (default)
+python3 build.py --volumes 8        # 8 volumes, one per Book, as first published
+python3 build.py --volumes 4        # 4 volumes of two Books each
+python3 build.py --volumes 1        # one volume
+python3 build.py --only 1           # just volume 1 of the 2-volume edition
+python3 build.py --volumes 8 --only 3   # just Book III
+python3 build.py --binding coil     # covers without a spine, for coil binding
+python3 build.py --spine 0.98       # set the spine width yourself, in inches
 ```
 
-Each volume gets an interior PDF and a `-cover.pdf` in `output/`. The build needs XeLaTeX (already installed through TeX Live).
+Each volume gets an interior PDF and a `-cover.pdf` in `output/`.
 
 ## What's where
 
-- `source/se.html`: the text, from Standard Ebooks (public domain).
+- `source/se.html`: the text, from Standard Ebooks.
 - `fonts/`: EB Garamond, under the SIL Open Font License (`fonts/OFL.txt`).
 - `cover.tex`: the cover design.
 - `template.tex`: the page design. Margins, type size and line spacing are at the top.
@@ -35,11 +41,26 @@ Each volume gets an interior PDF and a `-cover.pdf` in `output/`. The build need
 
 ## Printing at Lulu
 
-- Size US Letter (8.5 × 11 in), coil bound, black and white ink. Use 60# uncoated paper
-  (cream or white): coated paper smudges when you write on it.
-- The interior PDFs are trim size with no bleed; Lulu adds the bleed itself.
-- Covers are one spread, back cover on the left, 17.25 × 11.25 in with 0.125 in bleed on every
-  side. Coil-bound books have no spine. After you upload an interior, Lulu shows a cover
-  template: if its size differs, change `spine_width` in `build.py` to match and rebuild.
-- For paperback, the spine is pages ÷ 444 + 0.06 in. Spine text appears only when the spine
-  is at least 0.5 in wide, because Lulu wants 0.125 in clear on each side of it.
+- Choose US Letter (8.5 × 11 in), paperback (perfect bound) and black-and-white ink. Use 60#
+  uncoated paper, cream or white: coated paper smudges when you write on it. The copies in the
+  [first-print release](../../releases/tag/first-print) were printed this way.
+- For coil binding, build with `--binding coil` and choose coil bound at Lulu instead.
+- The interior PDFs are trim size with no bleed. Lulu adds the bleed itself.
+- Each cover is one spread with the back cover on the left. Counting 0.125 in of bleed on
+  every side, it is 11.25 in tall and 17.25 in plus the spine wide. Coil-bound covers have no
+  spine, so they are 17.25 in wide.
+- The build sets the paperback spine to pages ÷ 444 + 0.06 in. After you upload an interior,
+  Lulu shows its cover size. If Lulu's spine differs, rebuild with `--spine` set to Lulu's
+  width.
+- The spine gets the title only when it is at least 0.5 in wide, because Lulu wants 0.125 in
+  clear on each side of spine text.
+
+## License and credits
+
+- The scripts and LaTeX templates are under the MIT License (`LICENSE`).
+- `source/se.html` is the [Standard Ebooks](https://standardebooks.org/ebooks/george-eliot/middlemarch)
+  edition of *Middlemarch*. The text is in the US public domain, and Standard Ebooks
+  dedicates its own work to the public domain under CC0. Outside the US, check your local
+  copyright law.
+- The fonts are [EB Garamond](https://github.com/octaviopardo/EBGaramond12) by Georg Duffner
+  and Octavio Pardo, under the SIL Open Font License 1.1 (`fonts/OFL.txt`).

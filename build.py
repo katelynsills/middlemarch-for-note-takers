@@ -53,7 +53,7 @@ def cls(el):
 
 def escape(text):
     """Escape plain text for LaTeX and normalise a few Unicode spaces."""
-    text = re.sub(r"\s+", " ", text.replace(" ", "\x00NBSP\x00"))
+    text = re.sub(r"\s+", " ", text.replace("\u00a0", "\x00NBSP\x00"))
     out = []
     for ch in text:
         if ch in "&%$#_{}":
@@ -64,9 +64,9 @@ def escape(text):
             out.append(r"\textasciicircum{}")
         elif ch == "\\":
             out.append(r"\textbackslash{}")
-        elif ch == "⁠":  # word joiner: LaTeX won't break at an em dash without a space anyway
+        elif ch == "\u2060":  # word joiner: LaTeX won't break at an em dash without a space anyway
             continue
-        elif ch == " ":  # hair space between nested quote marks
+        elif ch == "\u200a":  # hair space between nested quote marks
             out.append(r"\,")
         else:
             out.append(ch)
@@ -282,8 +282,10 @@ def run_latex(texfile):
             sys.exit(f"LaTeX failed on {texfile.name}:\n{err}")
 
 
-def spine_width(binding, pages):
+def spine_width(binding, pages, override=None):
     """Lulu: coil-bound covers have no spine; paperback spine = pages / 444 + 0.06 in."""
+    if override is not None:
+        return override
     return 0.0 if binding == "coil" else round(pages / 444 + 0.06, 3)
 
 
@@ -327,27 +329,33 @@ def cover_tex(parts, books, vol_no, vol_count, spine):
 
 
 def page_count(pdf):
-    try:
-        info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout
-        return re.search(r"Pages:\s+(\d+)", info).group(1)
-    except (OSError, AttributeError):
-        return "?"
+    """Read the page count from XeLaTeX's log ("Output written on ... (N pages)")."""
+    log = pdf.with_suffix(".log").read_text(errors="replace")
+    m = re.search(r"Output written on .*?\((\d+) pages?", log, re.S)
+    if not m:
+        sys.exit(f"Could not find the page count in {pdf.with_suffix('.log').name}")
+    return int(m.group(1))
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--volumes", type=int, default=2)
-    ap.add_argument("--only", type=int, help="build only this volume number")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--volumes", type=int, choices=[1, 2, 4, 8], default=2,
+                    help="how many volumes to split the eight Books into (default 2)")
+    ap.add_argument("--only", type=int, metavar="N", help="build only volume N")
     ap.add_argument("--binding", choices=["coil", "paperback"], default="paperback",
                     help="sets the cover's spine width (coil-bound covers have none)")
+    ap.add_argument("--spine", type=float, metavar="INCHES",
+                    help="use this spine width instead of the formula (to match Lulu's cover template)")
     args = ap.parse_args()
 
     parts = parse()
     BUILD.mkdir(exist_ok=True)
     OUTPUT.mkdir(exist_ok=True)
     vols = plan(args.volumes)
+    if args.only is not None and not 1 <= args.only <= len(vols):
+        sys.exit(f"--only must be between 1 and {len(vols)} for a {len(vols)}-volume edition")
     for i, books in enumerate(vols, 1):
-        if args.only and i != args.only:
+        if args.only is not None and i != args.only:
             continue
         name = (f"Middlemarch-Vol{i}-of-{len(vols)}" if len(vols) > 1 else "Middlemarch")
         tex = BUILD / f"{name}.tex"
@@ -355,8 +363,8 @@ def main():
         run_latex(tex)
         pdf = OUTPUT / f"{name}.pdf"
         shutil.copy(tex.with_suffix(".pdf"), pdf)
-        pages = int(page_count(pdf))
-        spine = spine_width(args.binding, pages)
+        pages = page_count(tex.with_suffix(".pdf"))
+        spine = spine_width(args.binding, pages, args.spine)
         ctex = BUILD / f"{name}-cover.tex"
         ctex.write_text(cover_tex(parts, books, i, len(vols), spine), encoding="utf-8")
         run_latex(ctex)
