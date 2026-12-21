@@ -2,6 +2,14 @@
 
 Print-ready US Letter (8.5 × 11 in) PDFs of *Middlemarch*, with a wide outer margin for notes.
 
+<p>
+  <img src="images/volumes.jpg" width="49%" alt="The two printed volumes in dark green covers with gold rules: Books I–IV and Books V–VIII">
+  <img src="images/open-book.jpg" width="49%" alt="Volume One open at Chapter XXII, showing the wide outer margins">
+</p>
+
+The first print, ordered from Lulu in December 2026. The PDFs are in the
+[first-print release](../../releases/tag/first-print).
+
 ## Build
 
 You need Python 3 and a TeX distribution with XeLaTeX and the memoir, fontspec, microtype,
